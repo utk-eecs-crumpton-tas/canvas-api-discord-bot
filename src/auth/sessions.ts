@@ -12,14 +12,14 @@ type AuthSession = {
 
 const authSessions = new Map<string, AuthSession>()
 
-const setSessionExpiry = (discordUserID: string, ms: number) => {
+function setSessionExpiry(discordUserID: string, ms: number) {
   setTimeout(() => void authSessions.delete(discordUserID), ms)
 }
 
-export const createAuthSession = (
+export function createAuthSession(
   discordUserID: string,
   canvasUser: CanvasUser,
-) => {
+) {
   const verificationCode = randomBytes(32).toString("hex")
   authSessions.set(discordUserID, {
     verificationCode,
@@ -32,18 +32,19 @@ export const createAuthSession = (
   return verificationCode
 }
 
-export const hasAuthSession = (discordUserID: string) =>
-  authSessions.has(discordUserID)
+export function hasAuthSession(discordUserID: string) {
+  return authSessions.has(discordUserID)
+}
 
 type VerificationStatus =
   | ["no-session", null]
   | ["failed", { remainingTries: number }]
   | ["success", CanvasUser]
 
-export const verifyCode = (
+export function verifyCode(
   discordUserID: string,
   code: string,
-): VerificationStatus => {
+): VerificationStatus {
   const authRequest = authSessions.get(discordUserID)
   if (authRequest === undefined) return ["no-session", null]
 

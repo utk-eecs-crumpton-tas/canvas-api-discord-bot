@@ -6,7 +6,7 @@ import {
   PermissionFlagsBits,
   SlashCommandBuilder,
 } from "discord.js"
-import { readGuildData } from "../../../store.js"
+import { readGuildEntry } from "../../../store.js"
 import { createConfirmCancelButtons } from "../helpers/confirm-cancel-buttons.js"
 import { replyUnregistered } from "../helpers/replies.js"
 import { unwrapGuild, unwrapRole } from "../helpers/unwrap.js"
@@ -15,10 +15,10 @@ export const NAME = "kick-all"
 export const CONFIRM_BUTTON_CUSTOM_ID = `${NAME}-confirm`
 export const CANCEL_BUTTON_CUSTOM_ID = `${NAME}-cancel`
 
-const getAuthedMembers = async (
+async function getAuthedMembers(
   { members, ownerId }: Guild,
   discordAuthRoleId: string,
-) => {
+) {
   const guildMembers = await members.fetch()
   return guildMembers.filter(
     member =>
@@ -26,20 +26,20 @@ const getAuthedMembers = async (
   )
 }
 
-export const executeCornfirmButton = async (interaction: ButtonInteraction) => {
+export async function executeConfirmButton(interaction: ButtonInteraction) {
   const guild = unwrapGuild(interaction)
-  const guildData = readGuildData(guild.id)
+  const guildEntry = readGuildEntry(guild.id)
 
-  if (guildData === null) {
+  if (guildEntry === null) {
     await replyUnregistered(interaction)
     return
   }
 
-  const role = unwrapRole(guild.roles.cache.get(guildData.discordAuthRoleId))
+  const role = unwrapRole(guild.roles.cache.get(guildEntry.discordAuthRoleId))
 
   const authedMembers = await getAuthedMembers(
     guild,
-    guildData.discordAuthRoleId,
+    guildEntry.discordAuthRoleId,
   )
 
   await Promise.all(authedMembers.map(member => member.kick()))
@@ -51,37 +51,36 @@ export const executeCornfirmButton = async (interaction: ButtonInteraction) => {
   })
 }
 
-export const executeCanelButton = async (interaction: ButtonInteraction) => {
+export async function executeCanelButton(interaction: ButtonInteraction) {
   await interaction.update({
     content: "Canceled",
     components: [],
   })
 }
 
-export const registerCommand = () =>
-  new SlashCommandBuilder()
+export function registerCommand() {
+  return new SlashCommandBuilder()
     .setName(NAME)
     .setDescription("Kick all authed users.")
     .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers)
+}
 
-export const executeCommand = async (
-  interaction: ChatInputCommandInteraction,
-) => {
+export async function executeCommand(interaction: ChatInputCommandInteraction) {
   const guild = unwrapGuild(interaction)
-  const guildData = readGuildData(guild.id)
+  const guildEntry = readGuildEntry(guild.id)
 
-  if (guildData === null) {
+  if (guildEntry === null) {
     await replyUnregistered(interaction)
     return
   }
 
   // Get the role name
-  const role = unwrapRole(guild.roles.cache.get(guildData.discordAuthRoleId))
+  const role = unwrapRole(guild.roles.cache.get(guildEntry.discordAuthRoleId))
 
   // Count the members with the role
   const { size: numberAuthedMembers } = await getAuthedMembers(
     guild,
-    guildData.discordAuthRoleId,
+    guildEntry.discordAuthRoleId,
   )
 
   const buttons = createConfirmCancelButtons(

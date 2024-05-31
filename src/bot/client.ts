@@ -2,7 +2,7 @@ import { Client, Events } from "discord.js"
 import { env } from "../env.js"
 import { handleInteractionCreate, registerCommands } from "./commands/index.js"
 
-export const createBot = async () => {
+export async function createBot() {
   await registerCommands()
 
   const client = new Client({

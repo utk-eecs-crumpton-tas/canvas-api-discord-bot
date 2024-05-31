@@ -16,7 +16,7 @@ import {
   verifyCode,
 } from "../../../auth/sessions.js"
 import { env } from "../../../env.js"
-import { readGuildData } from "../../../store.js"
+import { readGuildEntry } from "../../../store.js"
 import { replyUnregistered } from "../helpers/replies.js"
 import {
   unwrapGuild,
@@ -27,7 +27,7 @@ import {
 export const NAME = "join-server"
 const VERIFICATION_CODE_CUSTOM_ID = `${NAME}-verification-code`
 
-const createModal = () => {
+function createModal() {
   const modal = new ModalBuilder().setCustomId(NAME).setTitle("Join the server")
 
   const verificationCodeInput = new TextInputBuilder()
@@ -44,13 +44,13 @@ const createModal = () => {
   return modal
 }
 
-export const executeModal = async (interaction: ModalSubmitInteraction) => {
+export async function executeModal(interaction: ModalSubmitInteraction) {
   const { fields, user } = interaction
   const guild = unwrapGuild(interaction)
   const member = unwrapGuildMember(interaction)
-  const guildData = readGuildData(guild.id)
+  const guildEntry = readGuildEntry(guild.id)
 
-  if (guildData === null) {
+  if (guildEntry === null) {
     await replyUnregistered(interaction)
     return
   }
@@ -81,7 +81,7 @@ export const executeModal = async (interaction: ModalSubmitInteraction) => {
   }
 
   // Add the role to the user and set their nickname to their name on Canvas
-  const role = guild.roles.cache.get(guildData.discordAuthRoleId)
+  const role = guild.roles.cache.get(guildEntry.discordAuthRoleId)
   if (!(role instanceof Role)) throw new Error("Role not found")
 
   const isOwner = member.id === guild.ownerId
@@ -99,8 +99,8 @@ export const executeModal = async (interaction: ModalSubmitInteraction) => {
   })
 }
 
-export const registerCommand = () =>
-  new SlashCommandBuilder()
+export function registerCommand() {
+  return new SlashCommandBuilder()
     .setName(NAME)
     .setDescription("Join the server")
     .addStringOption(option =>
@@ -109,21 +109,20 @@ export const registerCommand = () =>
         .setDescription("Your UTK NetID")
         .setRequired(true),
     )
+}
 
-export const executeCommand = async (
-  interaction: ChatInputCommandInteraction,
-) => {
+export async function executeCommand(interaction: ChatInputCommandInteraction) {
   const { user } = interaction
   const guild = unwrapGuild(interaction)
   const member = unwrapGuildMember(interaction)
-  const guildData = readGuildData(guild.id)
+  const guildEntry = readGuildEntry(guild.id)
 
-  if (guildData === null) {
+  if (guildEntry === null) {
     await replyUnregistered(interaction)
     return
   }
 
-  const role = unwrapRole(guild.roles.cache.get(guildData.discordAuthRoleId))
+  const role = unwrapRole(guild.roles.cache.get(guildEntry.discordAuthRoleId))
 
   if (member.roles.cache.has(role.id)) {
     console.log(`${user.username} is already in the server.`)
@@ -147,7 +146,7 @@ export const executeCommand = async (
 
   const canvasUser = await findCanvasUser(
     env.CANVAS_ACCESS_TOKEN,
-    guildData.canvasCourseId,
+    guildEntry.canvasCourseId,
     netid,
   )
 

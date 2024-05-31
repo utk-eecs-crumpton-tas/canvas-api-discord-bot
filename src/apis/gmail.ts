@@ -11,7 +11,7 @@ const authClient = new google.auth.OAuth2(
 
 authClient.setCredentials(env.GOOGLE_OAUTH_TOKENS)
 
-const getEmail = async () => {
+async function getEmail() {
   const client = google.oauth2({
     auth: authClient,
     version: "v2",
@@ -26,7 +26,7 @@ const getEmail = async () => {
   return email
 }
 
-export const verifyEmailCredentials = async (): Promise<[boolean, string]> => {
+export async function verifyEmailCredentials(): Promise<[boolean, string]> {
   try {
     const email = await getEmail()
     return [true, email] as const
@@ -40,13 +40,13 @@ export const verifyEmailCredentials = async (): Promise<[boolean, string]> => {
   }
 }
 
-export const emailVerificationCode = async ({
+export async function emailVerificationCode({
   netid,
   verificationCode,
 }: {
   netid: string
   verificationCode: string
-}) => {
+}) {
   const authClient = new google.auth.OAuth2(
     env.GOOGLE_CLIENT_ID,
     env.GOOGLE_CLIENT_SECRET,

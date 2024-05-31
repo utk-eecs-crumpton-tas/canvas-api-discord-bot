@@ -13,8 +13,13 @@ const canvasUsersSchema = z.array(
 
 const canvasCourseSchema = z.object({
   id: z.number(),
-  name: z.string(),
+  name: z.string(), // nickname
+  original_name: z.string(),
   course_code: z.string(),
+  end_at: z
+    .string()
+    .nullable()
+    .transform(x => (x !== null ? new Date(x) : null)),
   enrollments: z.array(
     z.object({
       type: z.string(),
@@ -29,7 +34,7 @@ const canvasCourseSchema = z.object({
 
 export type CanvasUser = z.infer<typeof canvasUsersSchema>[0]
 
-const fetchCanvas = async (
+async function fetchCanvas(
   accessToken: string,
   endPoint: `/${string}`,
   {
@@ -39,7 +44,7 @@ const fetchCanvas = async (
     searchParams?: URLSearchParams
     throwOnError?: boolean
   },
-) => {
+) {
   const query = searchParams !== undefined ? `?${searchParams.toString()}` : ""
   const response = await fetch(
     `https://utk.instructure.com/api/v1${endPoint}${query}`,
@@ -60,10 +65,10 @@ const fetchCanvas = async (
   return response
 }
 
-export const verifyCanvasCredentials = async (
+export async function verifyCanvasCredentials(
   accessToken: string,
   courseId: string,
-): Promise<[boolean, string]> => {
+): Promise<[boolean, string]> {
   const courseResponse = await fetchCanvas(
     accessToken,
     `/courses/${courseId}`,
@@ -84,6 +89,13 @@ export const verifyCanvasCredentials = async (
 
   const courseData = canvasCourseSchema.parse(await courseResponse.json())
 
+  // Idk if `null` means the course has expired,
+  // but I don't want it to fail when it shoudn't
+  const isExpired =
+    courseData.end_at !== null && courseData.end_at.getTime() < Date.now()
+
+  if (isExpired) return [false, `Course has ended: ${courseData.original_name}`]
+
   const usersResponse = await fetchCanvas(
     accessToken,
     `/courses/${courseId}/users`,
@@ -97,17 +109,17 @@ export const verifyCanvasCredentials = async (
   if (!canvasUsersSchema.safeParse(usersData).success)
     return [
       false,
-      "Token has invalid permissions. `login_id` aka netid is missing from user objects",
+      `Token has invalid permissions. \`login_id\` aka netid is missing from user objects for course: ${courseData.course_code}`,
     ]
 
-  return [true, courseData.course_code]
+  return [true, `${courseData.original_name} (code: ${courseData.course_code})`]
 }
 
-export const findCanvasUser = async (
+export async function findCanvasUser(
   canvasAccessToken: string,
   courseId: string,
   netid: string,
-) => {
+) {
   // Canvas sends a 400 error if the query is only one character long
   if (netid.length <= 1) return null
 

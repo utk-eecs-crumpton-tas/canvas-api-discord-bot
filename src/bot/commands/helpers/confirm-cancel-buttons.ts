@@ -1,6 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js"
 
-export const createConfirmCancelButtons = (
+export function createConfirmCancelButtons(
   {
     confirmCustomId,
     confirmButtonText = "Confirm",
@@ -19,7 +19,7 @@ export const createConfirmCancelButtons = (
     cancelButtonText?: string
     cancelStyle?: ButtonStyle
   },
-) => {
+) {
   const confirm = new ButtonBuilder()
     .setCustomId(confirmCustomId)
     .setLabel(confirmButtonText)

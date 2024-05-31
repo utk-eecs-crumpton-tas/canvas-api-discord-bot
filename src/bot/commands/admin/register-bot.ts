@@ -8,9 +8,9 @@ import {
   TextInputBuilder,
   TextInputStyle,
 } from "discord.js"
-import { hasGuildData, writeGuildData } from "../../../store.js"
+import { hasGuildEntry, writeGuildEntry } from "../../../store.js"
 import { unwrapGuild } from "../helpers/unwrap.js"
-import { healthCheackRegistration } from "./health-check.js"
+import { healthCheckRegistration } from "./health-check.js"
 
 const CANVAS_COURSE_ID_LENGTH = 6
 const DISCORD_ROLE_ID_LENGTH = 19
@@ -20,7 +20,7 @@ export const NAME = "register-bot"
 const CANVAS_COURSE_ID_CUSTOM_ID = `${NAME}-canvas-course-id`
 const DISCORD_AUTH_ROLE_ID_CUSTOM_ID = `${NAME}-discord-auth-role-id`
 
-const createModal = () => {
+function createModal() {
   const modal = new ModalBuilder().setCustomId(NAME).setTitle("Join the server")
 
   const canvasCourseId = new TextInputBuilder()
@@ -47,7 +47,7 @@ const createModal = () => {
   return modal
 }
 
-export const executeModal = async (interaction: ModalSubmitInteraction) => {
+export async function executeModal(interaction: ModalSubmitInteraction) {
   const guild = unwrapGuild(interaction)
 
   const canvasCourseId = interaction.fields.getTextInputValue(
@@ -57,14 +57,14 @@ export const executeModal = async (interaction: ModalSubmitInteraction) => {
     DISCORD_AUTH_ROLE_ID_CUSTOM_ID,
   )
 
-  const [isVerified, status] = await healthCheackRegistration(
+  const [isVerified, status] = await healthCheckRegistration(
     guild,
     discordAuthRoleId,
     canvasCourseId,
   )
 
   if (!isVerified) {
-    console.log(`${guild.name} registration failed.`)
+    console.log(`Guild registration failed: ${guild.name}`)
     await interaction.reply({
       content: status,
       ephemeral: true,
@@ -72,32 +72,31 @@ export const executeModal = async (interaction: ModalSubmitInteraction) => {
     return
   }
 
-  console.log(`${guild.name} data stored.`)
-  await writeGuildData(guild.id, {
+  console.log(`Guild data stored: ${guild.name}`)
+  await writeGuildEntry(guild.id, {
     canvasCourseId,
     discordAuthRoleId,
   })
 
-  console.log(`${guild.name} registration succeeded.`)
+  console.log(`Guild registration succeeded: ${guild.name}`)
   await interaction.reply({
     content: status,
     ephemeral: true,
   })
 }
 
-export const registerCommand = () =>
-  new SlashCommandBuilder()
+export function registerCommand() {
+  return new SlashCommandBuilder()
     .setName(NAME)
     .setDescription("Register the bot with your server")
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+}
 
-export const executeCommand = async (
-  interaction: ChatInputCommandInteraction,
-) => {
+export async function executeCommand(interaction: ChatInputCommandInteraction) {
   const guild = unwrapGuild(interaction)
 
-  if (hasGuildData(guild.id)) {
-    console.log(`The bot is already registered with ${guild.name}.`)
+  if (hasGuildEntry(guild.id)) {
+    console.log(`The bot is already registered with the guild: ${guild.name}.`)
     await interaction.reply({
       content: "The bot is already registered with this server.",
       ephemeral: true,

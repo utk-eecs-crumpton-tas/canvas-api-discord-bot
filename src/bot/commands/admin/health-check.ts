@@ -8,28 +8,32 @@ import {
 import { verifyCanvasCredentials } from "../../../apis/canvas.js"
 import { verifyEmailCredentials as verifyGmailCredentials } from "../../../apis/gmail.js"
 import { env } from "../../../env.js"
-import { readGuildData, type GuildData } from "../../../store.js"
+import { readGuildEntry, type GuildEntry } from "../../../store.js"
 import { replyUnregistered } from "../helpers/replies.js"
 import { unwrapGuild } from "../helpers/unwrap.js"
 
-const getStatusIcon = (status: boolean) => (status ? "✅" : "❌")
-const getStatusText = (status: boolean) => (status ? "Succeeded:" : "Failed:")
+function getStatusIcon(status: boolean) {
+  return status ? "✅" : "❌"
+}
+function getStatusText(status: boolean) {
+  return status ? "Succeeded:" : "Failed:"
+}
 
-const verifyDiscordAuthRoleId = (
+function verifyDiscordAuthRoleId(
   guild: Guild,
   discordAuthRoleId: string,
-): [boolean, string] => {
+): [boolean, string] {
   const roleName = guild.roles.cache.get(discordAuthRoleId)?.name
   const roleIsVerified = roleName !== undefined
   if (!roleIsVerified) return [false, "Not found"]
-  return [true, roleName]
+  return [true, `${discordAuthRoleId} (${roleName})`]
 }
 
-export const healthCheackRegistration = async (
+export async function healthCheckRegistration(
   guild: Guild,
   discordAuthRoleId: string,
   canvasCourseId: string,
-): Promise<[boolean, string]> => {
+): Promise<[boolean, string]> {
   const [roleIsVerified, roleStatus] = verifyDiscordAuthRoleId(
     guild,
     discordAuthRoleId,
@@ -49,10 +53,10 @@ export const healthCheackRegistration = async (
   return [isVerified, status]
 }
 
-export const healthCheackStored = async (
+export async function healthCheckStored(
   guild: Guild,
-  { discordAuthRoleId, canvasCourseId }: GuildData,
-): Promise<[boolean, string]> => {
+  { discordAuthRoleId, canvasCourseId }: GuildEntry,
+): Promise<[boolean, string]> {
   const [roleIsVerified, roleStatus] = verifyDiscordAuthRoleId(
     guild,
     discordAuthRoleId,
@@ -75,26 +79,25 @@ export const healthCheackStored = async (
 
 export const NAME = "health-check"
 
-export const registerCommand = () =>
-  new SlashCommandBuilder()
+export function registerCommand() {
+  return new SlashCommandBuilder()
     .setName(NAME)
     .setDescription("Verified your guild's credentials.")
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+}
 
-export const executeCommand = async (
-  interaction: ChatInputCommandInteraction,
-) => {
+export async function executeCommand(interaction: ChatInputCommandInteraction) {
   const guild = unwrapGuild(interaction)
-  const guildSore = readGuildData(guild.id)
-  if (guildSore === null) {
+  const guildEntry = readGuildEntry(guild.id)
+  if (guildEntry === null) {
     await replyUnregistered(interaction)
     return
   }
 
-  const [isVerifed, status] = await healthCheackStored(guild, guildSore)
+  const [isVerified, status] = await healthCheckStored(guild, guildEntry)
 
   console.log(
-    `${guild.name} health check ${isVerifed ? "succeeded" : "failed"}.`,
+    `Guild health check ${isVerified ? "succeeded" : "failed"}: ${guild.name}`,
   )
   await interaction.reply({
     content: status,

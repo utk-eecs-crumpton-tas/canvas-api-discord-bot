@@ -5,14 +5,14 @@ import type {
 } from "discord.js"
 import { unwrapGuild } from "./unwrap.js"
 
-export const replyUnregistered = async (
+export async function replyUnregistered(
   interaction:
     | ChatInputCommandInteraction
     | ModalSubmitInteraction
     | ButtonInteraction,
-) => {
+) {
   const { name } = unwrapGuild(interaction)
-  console.log(`${name} has not been registered.`)
+  console.log(`Guild has not been registered: ${name}`)
   await interaction.reply({
     content: "This server has not been registered with the bot.",
     ephemeral: true,

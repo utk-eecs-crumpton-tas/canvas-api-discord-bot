@@ -4,7 +4,7 @@ import {
   PermissionFlagsBits,
   SlashCommandBuilder,
 } from "discord.js"
-import { deleteGuildData, hasGuildData } from "../../../store.js"
+import { deleteGuildEntry, hasGuildEntry } from "../../../store.js"
 import { createConfirmCancelButtons } from "../helpers/confirm-cancel-buttons.js"
 import { replyUnregistered } from "../helpers/replies.js"
 import { unwrapGuild } from "../helpers/unwrap.js"
@@ -13,21 +13,21 @@ export const NAME = "unregister-bot"
 export const CONFIRM_BUTTON_CUSTOM_ID = `${NAME}-confirm`
 export const CANCEL_BUTTON_CUSTOM_ID = `${NAME}-cancel`
 
-export const executeCornfirmButton = async (interaction: ButtonInteraction) => {
+export async function executeCornfirmButton(interaction: ButtonInteraction) {
   const guild = unwrapGuild(interaction)
 
-  await deleteGuildData(guild.id)
+  await deleteGuildEntry(guild.id)
 
-  console.log(`${guild.name} unregistered.`)
+  console.log(`Guild unregistered: ${guild.name}`)
   await interaction.update({
     content: "Your server has been removed from the bot.",
     components: [],
   })
 }
 
-export const executeCanelButton = async (interaction: ButtonInteraction) => {
+export async function executeCanelButton(interaction: ButtonInteraction) {
   const guild = unwrapGuild(interaction)
-  console.log(`${guild.name} unregistraion canceled.`)
+  console.log(`Guild unregistraion canceled: ${guild.name}`)
 
   await interaction.update({
     content: "Canceled",
@@ -35,18 +35,17 @@ export const executeCanelButton = async (interaction: ButtonInteraction) => {
   })
 }
 
-export const registerCommand = () =>
-  new SlashCommandBuilder()
+export function registerCommand() {
+  return new SlashCommandBuilder()
     .setName(NAME)
     .setDescription("Register the bot with your server")
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+}
 
-export const executeCommand = async (
-  interaction: ChatInputCommandInteraction,
-) => {
+export async function executeCommand(interaction: ChatInputCommandInteraction) {
   const guild = unwrapGuild(interaction)
 
-  if (!hasGuildData(guild.id)) {
+  if (!hasGuildEntry(guild.id)) {
     await replyUnregistered(interaction)
     return
   }
@@ -61,7 +60,7 @@ export const executeCommand = async (
     },
   )
 
-  console.log(`${guild.name} unregistration started.`)
+  console.log(`Guild unregistration started: ${guild.name} `)
   await interaction.reply({
     content:
       "Are you sure you want to remove all the data for your server from the bot? This action cannot be undone.",

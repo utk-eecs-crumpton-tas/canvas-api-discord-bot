@@ -2,7 +2,7 @@ import type { Interaction } from "discord.js"
 import { REST, Routes } from "discord.js"
 import { env } from "../../env.js"
 import * as findStudent from "./admin/find-student.js"
-import * as heatlhCheck from "./admin/health-check.js"
+import * as healthCheck from "./admin/health-check.js"
 import * as registerBot from "./admin/register-bot.js"
 import * as unregisterBot from "./admin/unregister-bot.js"
 import * as join from "./auth/join.js"
@@ -13,7 +13,7 @@ import * as ping from "./test/ping.js"
 const commandData = [
   registerBot.registerCommand,
   unregisterBot.registerCommand,
-  heatlhCheck.registerCommand,
+  healthCheck.registerCommand,
   join.registerCommand,
   leave.registerCommand,
   kickAll.registerCommand,
@@ -25,7 +25,7 @@ const chatInputCommands = new Map(
   Object.entries({
     [registerBot.NAME]: registerBot.executeCommand,
     [unregisterBot.NAME]: unregisterBot.executeCommand,
-    [heatlhCheck.NAME]: heatlhCheck.executeCommand,
+    [healthCheck.NAME]: healthCheck.executeCommand,
     [join.NAME]: join.executeCommand,
     [kickAll.NAME]: kickAll.executeCommand,
     [leave.NAME]: leave.executeCommand,
@@ -46,14 +46,14 @@ const buttons = new Map(
     [unregisterBot.CONFIRM_BUTTON_CUSTOM_ID]:
       unregisterBot.executeCornfirmButton,
     [unregisterBot.CANCEL_BUTTON_CUSTOM_ID]: unregisterBot.executeCanelButton,
-    [kickAll.CONFIRM_BUTTON_CUSTOM_ID]: kickAll.executeCornfirmButton,
+    [kickAll.CONFIRM_BUTTON_CUSTOM_ID]: kickAll.executeConfirmButton,
     [kickAll.CANCEL_BUTTON_CUSTOM_ID]: kickAll.executeCanelButton,
-    [leave.CONFIRM_BUTTON_CUSTOM_ID]: leave.executeCornfirmButton,
+    [leave.CONFIRM_BUTTON_CUSTOM_ID]: leave.executeConfirmButton,
     [leave.CANCEL_BUTTON_CUSTOM_ID]: leave.executeCanelButton,
   }),
 )
 
-export const handleInteractionCreate = async (interaction: Interaction) => {
+export async function handleInteractionCreate(interaction: Interaction) {
   try {
     if (interaction.isChatInputCommand()) {
       console.log(`Chat input interaction started: ${interaction.commandName}`)
@@ -107,7 +107,7 @@ export const handleInteractionCreate = async (interaction: Interaction) => {
   }
 }
 
-export const registerCommands = async () => {
+export async function registerCommands() {
   const rest = new REST().setToken(env.DISCORD_BOT_TOKEN)
 
   const { length } = commandData

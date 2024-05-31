@@ -5,14 +5,14 @@ import {
 } from "discord.js"
 import { findCanvasUser } from "../../../apis/canvas.js"
 import { env } from "../../../env.js"
-import { readGuildData } from "../../../store.js"
+import { readGuildEntry } from "../../../store.js"
 import { replyUnregistered } from "../helpers/replies.js"
 import { unwrapGuild } from "../helpers/unwrap.js"
 
 export const NAME = "find-student"
 
-export const registerCommand = () =>
-  new SlashCommandBuilder()
+export function registerCommand() {
+  return new SlashCommandBuilder()
     .setName(NAME)
     .setDescription("See if a student is in the class")
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
@@ -22,14 +22,13 @@ export const registerCommand = () =>
         .setDescription("Your UTK NetID")
         .setRequired(true),
     )
+}
 
-export const executeCommand = async (
-  interaction: ChatInputCommandInteraction,
-) => {
+export async function executeCommand(interaction: ChatInputCommandInteraction) {
   const guild = unwrapGuild(interaction)
-  const guildData = readGuildData(guild.id)
+  const guildEntry = readGuildEntry(guild.id)
 
-  if (guildData === null) {
+  if (guildEntry === null) {
     await replyUnregistered(interaction)
     return
   }
@@ -38,7 +37,7 @@ export const executeCommand = async (
 
   const student = await findCanvasUser(
     env.CANVAS_ACCESS_TOKEN,
-    guildData.canvasCourseId,
+    guildEntry.canvasCourseId,
     netid,
   )
 
