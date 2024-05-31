@@ -1,12 +1,15 @@
 FROM node:22
 
+# Copy project files
 WORKDIR /bot
 COPY . .
 
+# Install dependencies
 RUN corepack enable
-RUN corepack install -g pnpm
+RUN pnpm i --frozen-lockfile
 
-RUN pnpm i
+# Build project
+RUN rm -rf dist
 RUN pnpm exec tsc
 
 CMD node dist/main.js
