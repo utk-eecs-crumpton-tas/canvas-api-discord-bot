@@ -1,0 +1,138 @@
+import { z } from "zod"
+
+const canvasUsersSchema = z.array(
+  z.object({
+    // id: z.number(),
+    name: z.string(),
+    // created_at: z.string(),
+    // sortable_name: z.string(),
+    // short_name: z.string(),
+    login_id: z.string(),
+  }),
+)
+
+const canvasCourseSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  course_code: z.string(),
+  enrollments: z.array(
+    z.object({
+      type: z.string(),
+      role: z.string(),
+      role_id: z.number(),
+      user_id: z.number(),
+      enrollment_state: z.string(),
+      limit_privileges_to_course_section: z.boolean(),
+    }),
+  ),
+})
+
+export type CanvasUser = z.infer<typeof canvasUsersSchema>[0]
+
+const fetchCanvas = async (
+  accessToken: string,
+  endPoint: `/${string}`,
+  {
+    searchParams,
+    throwOnError,
+  }: {
+    searchParams?: URLSearchParams
+    throwOnError?: boolean
+  },
+) => {
+  const query = searchParams !== undefined ? `?${searchParams.toString()}` : ""
+  const response = await fetch(
+    `https://utk.instructure.com/api/v1${endPoint}${query}`,
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    },
+  )
+
+  if (throwOnError && !response.ok) {
+    console.error(response)
+    throw new Error(
+      `Canvas API request failed: ${response.statusText} (${response.status})`,
+    )
+  }
+
+  return response
+}
+
+export const verifyCanvasCredentials = async (
+  accessToken: string,
+  courseId: string,
+): Promise<[boolean, string]> => {
+  const courseResponse = await fetchCanvas(
+    accessToken,
+    `/courses/${courseId}`,
+    { throwOnError: false },
+  )
+
+  switch (courseResponse.status) {
+    case 401:
+      return [false, "Invalid Access Token"]
+    case 404:
+      return [false, "Course ID not found"]
+    case 403:
+      return [false, "You do not have access to this course"]
+  }
+
+  if (!courseResponse.ok)
+    return [false, `${courseResponse.statusText} (${courseResponse.status})`]
+
+  const courseData = canvasCourseSchema.parse(await courseResponse.json())
+
+  const usersResponse = await fetchCanvas(
+    accessToken,
+    `/courses/${courseId}/users`,
+    { throwOnError: false },
+  )
+
+  if (!usersResponse.ok)
+    return [false, `${courseResponse.statusText} (${courseResponse.status})`]
+
+  const usersData = await usersResponse.json()
+  if (!canvasUsersSchema.safeParse(usersData).success)
+    return [
+      false,
+      "Token has invalid permissions. `login_id` aka netid is missing from user objects",
+    ]
+
+  return [true, courseData.course_code]
+}
+
+export const findCanvasUser = async (
+  canvasAccessToken: string,
+  courseId: string,
+  netid: string,
+) => {
+  // Canvas sends a 400 error if the query is only one character long
+  if (netid.length <= 1) return null
+
+  const response = await fetchCanvas(
+    canvasAccessToken,
+    `/courses/${courseId}/search_users`,
+    {
+      searchParams: new URLSearchParams({ search_term: netid }),
+    },
+  )
+
+  if (!response.ok)
+    throw new Error(`${response.statusText} (${response.status})`)
+
+  const data = await response.json()
+
+  const parsedData = canvasUsersSchema.parse(data)
+  if (parsedData.length !== 1) return null
+
+  const [student] = parsedData
+
+  // Make sure the user input matches the netid
+  if (student?.login_id !== netid) return null
+
+  return student
+}
+
+// const isMain = import.meta.filename === process.argv[1]

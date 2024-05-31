@@ -1,0 +1,8 @@
+dist
+node_modules
+.pnpm-store
+*.env
+!/example.env
+
+/credentials.json
+/guild-store.json

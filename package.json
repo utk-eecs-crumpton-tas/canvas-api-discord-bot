@@ -1,0 +1,37 @@
+{
+  "name": "canvas-api-discord-bot",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "main": "src/main.ts",
+  "scripts": {
+    "start": "pnpm run clean && pnpm run build && node --env-file .env dist/main.js",
+    "start:server": "cd server && pnpm start",
+    "dev": "bun --watch run src/main.ts",
+    "build": "tsc",
+    "check": "tsc --noEmit true",
+    "format": "prettier -w .",
+    "lint": "eslint .",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^20.12.8",
+    "@typescript-eslint/eslint-plugin": "^7.8.0",
+    "@typescript-eslint/parser": "^7.8.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.2.5",
+    "typescript": "^5.4.5"
+  },
+  "dependencies": {
+    "@googleapis/gmail": "^9.0.0",
+    "dedent": "^1.5.3",
+    "discord.js": "^14.14.1",
+    "gaxios": "^6.5.0",
+    "googleapis": "^135.1.0",
+    "zod": "^3.23.5"
+  },
+  "packageManager": "pnpm@9.1.0-0+sha256.c557b24d2298d9b5e3be7086ebf55a28253b008324d545f72645a6de89844102"
+}

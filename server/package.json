@@ -1,0 +1,23 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "description": "Get Google OAuth tokens",
+  "main": "index.js",
+  "scripts": {
+    "start": "node --env-file ../.env src/main.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "fastify": "^4.26.2",
+    "googleapis": "^135.1.0",
+    "zod": "^3.23.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.8",
+    "typescript": "^5.4.5"
+  },
+  "type": "module"
+}

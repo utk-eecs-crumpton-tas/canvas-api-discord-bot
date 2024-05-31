@@ -1,0 +1,58 @@
+{
+  "name": "Canvas API Discord Bot Dev Container",
+  "build": { "dockerfile": "Dockerfile" },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        // General
+        "GitHub.copilot",
+        "aaron-bond.better-comments",
+        "EditorConfig.EditorConfig",
+        // "sourcery.sourcery"
+
+        // Docker
+        "ms-azuretools.vscode-docker",
+
+        // Shell script
+        "foxundermoon.shell-format",
+
+        // TOML
+        "tamasfe.even-better-toml",
+
+        // Markdown
+        "yzhang.markdown-all-in-one",
+        "DavidAnson.vscode-markdownlint",
+
+        // JS
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        "ms-vscode.vscode-typescript-next",
+        "redhat.vscode-yaml",
+        "oven.bun-vscode",
+        "denoland.vscode-deno",
+        "mikestead.dotenv",
+        "YoavBls.pretty-ts-errors",
+
+        // Python
+        "ms-python.python",
+        "ms-python.black-formatter",
+        "ms-python.isort",
+        "charliermarsh.ruff"
+      ],
+      "settings": {
+        "prettier.useEditorConfig": true,
+        "[dockerfile][dotenv][gitignore][shellscript]": {
+          "editor.defaultFormatter": "foxundermoon.shell-format"
+        },
+        "[python]": {
+          "editor.defaultFormatter": "ms-python.black-formatter"
+        },
+        "[json][jsonc][markdown][typescript][yaml]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "editor.formatOnSave": true
+      }
+    }
+  },
+  "postCreateCommand": "pnpm i && cd server && pnpm i"
+}
