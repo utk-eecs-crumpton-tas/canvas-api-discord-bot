@@ -14,7 +14,7 @@ const canvasUsersSchema = z.array(
 const canvasCourseSchema = z.object({
   id: z.number(),
   name: z.string(), // nickname
-  original_name: z.string(),
+  original_name: z.string().optional(),
   course_code: z.string(),
   end_at: z
     .string()
@@ -89,12 +89,14 @@ export async function verifyCanvasCredentials(
 
   const courseData = canvasCourseSchema.parse(await courseResponse.json())
 
+  const courseName = courseData.original_name ?? courseData.name
+
   // Idk if `null` means the course has expired,
   // but I don't want it to fail when it shoudn't
   const isExpired =
     courseData.end_at !== null && courseData.end_at.getTime() < Date.now()
 
-  if (isExpired) return [false, `Course has ended: ${courseData.original_name}`]
+  if (isExpired) return [false, `Course has ended: ${courseName}`]
 
   const usersResponse = await fetchCanvas(
     accessToken,
@@ -112,7 +114,7 @@ export async function verifyCanvasCredentials(
       `Token has invalid permissions. \`login_id\` aka netid is missing from user objects for course: ${courseData.course_code}`,
     ]
 
-  return [true, `${courseData.original_name} (code: ${courseData.course_code})`]
+  return [true, `${courseName} (code: ${courseData.course_code})`]
 }
 
 export async function findCanvasUser(

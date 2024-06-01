@@ -10,6 +10,6 @@ RUN pnpm i --frozen-lockfile
 
 # Build project
 RUN rm -rf dist
-RUN pnpm exec tsc
+RUN pnpm build
 
-CMD node dist/main.js
+CMD pnpm start

@@ -1,13 +1,35 @@
-import { access, writeFile } from "node:fs/promises"
+import { access, readFile, unlink, writeFile } from "node:fs/promises"
 import { getErrorCode } from "./error.js"
 
-export async function createMissing(path: string, content: string) {
+function isFileNotFoundError(error: unknown) {
+  return getErrorCode(error) === "ENOENT"
+}
+
+export async function fileExists(path: Parameters<typeof access>[0]) {
   try {
     await access(path)
     return true
   } catch (error) {
-    if (getErrorCode(error) !== "ENOENT") throw error
-    await writeFile(path, content, "utf-8")
+    if (!isFileNotFoundError(error)) throw error
     return false
+  }
+}
+
+export async function readJSONFile(path: Parameters<typeof readFile>[0]) {
+  const text = await readFile(path, "utf-8")
+  return JSON.parse(text)
+}
+export async function writeJSONFile(
+  path: Parameters<typeof writeFile>[0],
+  data: unknown,
+) {
+  await writeFile(path, JSON.stringify(data), "utf-8")
+}
+
+export async function deleteFile(path: Parameters<typeof unlink>[0]) {
+  try {
+    await unlink(path)
+  } catch (error) {
+    if (!isFileNotFoundError(error)) throw error
   }
 }

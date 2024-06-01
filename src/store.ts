@@ -1,6 +1,8 @@
-import { readFile, writeFile } from "node:fs/promises"
 import { z } from "zod"
-import { createMissing } from "./util/fs.js"
+import { decryptJSONFile, encryptJSONFile } from "./util/crypto.js"
+import { fileExists } from "./util/fs.js"
+
+void encryptJSONFile, decryptJSONFile
 
 const STORE_FILE = `${import.meta.dirname}/../guild-store.json`
 
@@ -18,16 +20,22 @@ export type GuildEntry = GuildStore[string]
 let storeCache: GuildStore | null = null
 
 async function writeGuildStore(data: GuildStore) {
-  await writeFile(STORE_FILE, JSON.stringify(data), "utf-8")
+  await encryptJSONFile(STORE_FILE, data)
 }
 
 export async function createGuildStore() {
-  const wasCreated = await createMissing(STORE_FILE, JSON.stringify({}))
-  if (wasCreated) console.log("Loaded existing guild store")
-  else console.log("Created new guild store")
+  const isFile = await fileExists(STORE_FILE)
+  if (isFile) {
+    const text = await decryptJSONFile(STORE_FILE)
+    storeCache = guildStoreSchema.parse(text)
 
-  const text = await readFile(STORE_FILE, "utf-8")
-  storeCache = guildStoreSchema.parse(JSON.parse(text))
+    console.log("Loaded existing guild store")
+  } else {
+    storeCache = {}
+    await encryptJSONFile(STORE_FILE, storeCache)
+
+    console.log("Created new guild store")
+  }
 }
 
 function readGuildStore() {

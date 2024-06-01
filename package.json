@@ -5,19 +5,29 @@
   "type": "module",
   "main": "src/main.ts",
   "scripts": {
-    "start": "pnpm run clean && pnpm run build && node dist/main.js",
-    "preview": "pnpm run clean && pnpm run build && node --env-file .env dist/main.js",
+    "start": "node dist/main.js",
+    "preview": "pnpm run clean && pnpm run build && node dist/main.js",
     "start:server": "cd server && pnpm start",
-    "dev": "bun --watch run src/main.ts",
-    "build": "tsc",
+    "dev:bun": "bun --watch run src/main.ts",
+    "dev": "tsup src/main.ts --format esm --watch --onSuccess 'node dist/main.js'",
+    "build": "tsup src/main.ts --format esm",
+    "clean": "rm -rf dist",
     "check": "tsc --noEmit true",
     "format": "prettier -w .",
-    "lint": "eslint .",
-    "clean": "rm -rf dist"
+    "lint": "eslint ."
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "dependencies": {
+    "@googleapis/gmail": "^9.2.0",
+    "dedent": "^1.5.3",
+    "discord.js": "^14.15.2",
+    "dotenv": "^16.4.5",
+    "gaxios": "^6.6.0",
+    "googleapis": "^137.1.0",
+    "zod": "^3.23.8"
+  },
   "devDependencies": {
     "@types/node": "^20.13.0",
     "@typescript-eslint/eslint-plugin": "^7.11.0",
@@ -25,15 +35,9 @@
     "@vercel/ncc": "^0.38.1",
     "eslint": "^8.56.0",
     "prettier": "^3.2.5",
-    "typescript": "^5.4.5"
-  },
-  "dependencies": {
-    "@googleapis/gmail": "^9.2.0",
-    "dedent": "^1.5.3",
-    "discord.js": "^14.15.2",
-    "gaxios": "^6.6.0",
-    "googleapis": "^137.1.0",
-    "zod": "^3.23.8"
+    "tsup": "^8.0.2",
+    "typescript": "^5.4.5",
+    "vitest": "^1.6.0"
   },
   "packageManager": "pnpm@9.1.4+sha256.30a1801ac4e723779efed13a21f4c39f9eb6c9fbb4ced101bce06b422593d7c9"
 }

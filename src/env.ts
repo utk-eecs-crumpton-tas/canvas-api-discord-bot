@@ -1,3 +1,4 @@
+import "dotenv/config"
 import { z } from "zod"
 
 const googleOAuthTokensSchema = z.object({
@@ -20,6 +21,9 @@ const envSchema = z.object({
     .transform(string => googleOAuthTokensSchema.parse(JSON.parse(string))),
 
   CANVAS_ACCESS_TOKEN: z.string(),
+  STORE_SECRET_KEY: z
+    .string()
+    .transform(secret_key => Buffer.from(secret_key, "base64")),
 })
 
 export const env = Object.freeze(envSchema.parse(process.env))
