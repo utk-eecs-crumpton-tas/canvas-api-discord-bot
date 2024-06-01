@@ -8,7 +8,7 @@
         "GitHub.copilot",
         "aaron-bond.better-comments",
         "EditorConfig.EditorConfig",
-        // "sourcery.sourcery"
+        "streetsidesoftware.code-spell-checker",
 
         // Docker
         "ms-azuretools.vscode-docker",
@@ -31,21 +31,12 @@
         "oven.bun-vscode",
         "denoland.vscode-deno",
         "mikestead.dotenv",
-        "YoavBls.pretty-ts-errors",
-
-        // Python
-        "ms-python.python",
-        "ms-python.black-formatter",
-        "ms-python.isort",
-        "charliermarsh.ruff"
+        "YoavBls.pretty-ts-errors"
       ],
       "settings": {
         "prettier.useEditorConfig": true,
         "[dockerfile][dotenv][gitignore][shellscript]": {
           "editor.defaultFormatter": "foxundermoon.shell-format"
-        },
-        "[python]": {
-          "editor.defaultFormatter": "ms-python.black-formatter"
         },
         "[json][jsonc][markdown][typescript][yaml]": {
           "editor.defaultFormatter": "esbenp.prettier-vscode"
@@ -54,5 +45,5 @@
       }
     }
   },
-  "postCreateCommand": "pnpm i && cd server && pnpm i"
+  "postCreateCommand": "pnpm i"
 }

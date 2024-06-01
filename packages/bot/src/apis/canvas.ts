@@ -92,7 +92,7 @@ export async function verifyCanvasCredentials(
   const courseName = courseData.original_name ?? courseData.name
 
   // Idk if `null` means the course has expired,
-  // but I don't want it to fail when it shoudn't
+  // but I don't want it to fail when it shouldn't
   const isExpired =
     courseData.end_at !== null && courseData.end_at.getTime() < Date.now()
 

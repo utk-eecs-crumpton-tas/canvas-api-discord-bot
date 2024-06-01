@@ -41,7 +41,7 @@ export async function executeConfirmButton(interaction: ButtonInteraction) {
   })
 }
 
-export async function executeCanelButton(interaction: ButtonInteraction) {
+export async function executeCancelButton(interaction: ButtonInteraction) {
   const { user } = interaction
   console.log(`${user.username} canceled leaving the server.`)
   await interaction.update({

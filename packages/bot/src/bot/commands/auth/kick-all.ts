@@ -51,7 +51,7 @@ export async function executeConfirmButton(interaction: ButtonInteraction) {
   })
 }
 
-export async function executeCanelButton(interaction: ButtonInteraction) {
+export async function executeCancelButton(interaction: ButtonInteraction) {
   await interaction.update({
     content: "Canceled",
     components: [],

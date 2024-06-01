@@ -44,7 +44,7 @@ fastify.get(REDIRECT_URL_ENDPOINT, async ({ query }, reply) => {
 
   const { tokens } = await client.getToken(code)
 
-  const filename = resolve(`${import.meta.dirname}/../../credentials.json`)
+  const filename = resolve(`${import.meta.dirname}/../../../credentials.json`)
   await writeFile(filename, JSON.stringify(tokens))
 
   console.log()

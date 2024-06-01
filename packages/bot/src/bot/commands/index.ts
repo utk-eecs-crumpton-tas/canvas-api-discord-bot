@@ -44,12 +44,12 @@ const modalSubmits = new Map(
 const buttons = new Map(
   Object.entries({
     [unregisterBot.CONFIRM_BUTTON_CUSTOM_ID]:
-      unregisterBot.executeCornfirmButton,
-    [unregisterBot.CANCEL_BUTTON_CUSTOM_ID]: unregisterBot.executeCanelButton,
+      unregisterBot.executeConfirmButton,
+    [unregisterBot.CANCEL_BUTTON_CUSTOM_ID]: unregisterBot.executeCancelButton,
     [kickAll.CONFIRM_BUTTON_CUSTOM_ID]: kickAll.executeConfirmButton,
-    [kickAll.CANCEL_BUTTON_CUSTOM_ID]: kickAll.executeCanelButton,
+    [kickAll.CANCEL_BUTTON_CUSTOM_ID]: kickAll.executeCancelButton,
     [leave.CONFIRM_BUTTON_CUSTOM_ID]: leave.executeConfirmButton,
-    [leave.CANCEL_BUTTON_CUSTOM_ID]: leave.executeCanelButton,
+    [leave.CANCEL_BUTTON_CUSTOM_ID]: leave.executeCancelButton,
   }),
 )
 

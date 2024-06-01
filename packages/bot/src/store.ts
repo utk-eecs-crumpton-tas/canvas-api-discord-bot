@@ -1,10 +1,9 @@
+import { resolve } from "node:path"
 import { z } from "zod"
 import { decryptJSONFile, encryptJSONFile } from "./util/crypto.js"
 import { fileExists } from "./util/fs.js"
 
-void encryptJSONFile, decryptJSONFile
-
-const STORE_FILE = `${import.meta.dirname}/../guild-store.json`
+const STORE_FILE = resolve(`${import.meta.dirname}/../../../guild-store.json`)
 
 const guildStoreSchema = z.record(
   z.string(),

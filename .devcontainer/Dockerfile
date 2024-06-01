@@ -1,4 +1,4 @@
-FROM python
+FROM node:22
 
 ENV LANG=C.UTF-8
 ENV LANGUAGE=en_US:en
@@ -42,9 +42,9 @@ RUN sed -i \
 # RUN DEBIAN_FRONTEND=noninteractive apt-get -y install python3.12
 
 # nodejs
-RUN curl -fsSL https://deb.nodesource.com/setup_current.x | bash -
-RUN apt-get -y install nodejs
-RUN npm -g i npm
+# RUN curl -fsSL https://deb.nodesource.com/setup_current.x | bash -
+# RUN apt-get -y install nodejs
+# RUN npm -g i npm
 RUN corepack enable
 RUN corepack install -g pnpm
 
@@ -55,3 +55,8 @@ RUN echo 'PATH+=:~/.deno/bin' >>~/.zshrc
 
 # bun
 RUN curl -fsSL https://bun.sh/install | bash
+
+RUN apt-get autoremove
+RUN apt-get clean
+RUN apt-get autoclean
+RUN apt-get -f install

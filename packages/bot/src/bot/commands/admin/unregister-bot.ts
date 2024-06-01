@@ -13,7 +13,7 @@ export const NAME = "unregister-bot"
 export const CONFIRM_BUTTON_CUSTOM_ID = `${NAME}-confirm`
 export const CANCEL_BUTTON_CUSTOM_ID = `${NAME}-cancel`
 
-export async function executeCornfirmButton(interaction: ButtonInteraction) {
+export async function executeConfirmButton(interaction: ButtonInteraction) {
   const guild = unwrapGuild(interaction)
 
   await deleteGuildEntry(guild.id)
@@ -25,9 +25,9 @@ export async function executeCornfirmButton(interaction: ButtonInteraction) {
   })
 }
 
-export async function executeCanelButton(interaction: ButtonInteraction) {
+export async function executeCancelButton(interaction: ButtonInteraction) {
   const guild = unwrapGuild(interaction)
-  console.log(`Guild unregistraion canceled: ${guild.name}`)
+  console.log(`Guild unregistration canceled: ${guild.name}`)
 
   await interaction.update({
     content: "Canceled",

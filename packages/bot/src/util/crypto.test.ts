@@ -8,7 +8,7 @@ const TEST_FILENAME = "test.json"
 test("encrypts and decrypts", async () => {
   const input = {
     test: "test",
-    sometingElse: "somethingElse",
+    somethingElse: "somethingElse",
     number: 123,
     nested: {
       test: "test",

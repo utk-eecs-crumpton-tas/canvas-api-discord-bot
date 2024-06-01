@@ -3,41 +3,22 @@
   "version": "1.0.0",
   "description": "",
   "type": "module",
-  "main": "src/main.ts",
   "scripts": {
-    "start": "node dist/main.js",
-    "preview": "pnpm run clean && pnpm run build && node dist/main.js",
-    "start:server": "cd server && pnpm start",
-    "dev:bun": "bun --watch run src/main.ts",
-    "dev": "tsup src/main.ts --format esm --watch --onSuccess 'node dist/main.js'",
-    "build": "tsup src/main.ts --format esm",
-    "clean": "rm -rf dist",
-    "check": "tsc --noEmit true",
+    "start": "pnpm --filter ./packages/bot start",
+    "build": "pnpm --filter ./packages/bot build",
+    "clean": "pnpm --filter ./packages/bot clean",
+    "dev": "pnpm --filter ./packages/bot dev",
+    "start:server": "pnpm --filter ./packages/server start",
     "format": "prettier -w .",
-    "lint": "eslint ."
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "@googleapis/gmail": "^9.2.0",
-    "dedent": "^1.5.3",
-    "discord.js": "^14.15.2",
-    "dotenv": "^16.4.5",
-    "gaxios": "^6.6.0",
-    "googleapis": "^137.1.0",
-    "zod": "^3.23.8"
+    "lint": "eslint .",
+    "check": "pnpm -r check"
   },
   "devDependencies": {
-    "@types/node": "^20.13.0",
+    "@cspell/eslint-plugin": "^8.8.3",
     "@typescript-eslint/eslint-plugin": "^7.11.0",
     "@typescript-eslint/parser": "^7.11.0",
-    "@vercel/ncc": "^0.38.1",
-    "eslint": "^8.57.0",
-    "prettier": "^3.2.5",
-    "tsup": "^8.0.2",
-    "typescript": "^5.4.5",
-    "vitest": "^1.6.0"
+    "eslint": "^8.56.0",
+    "prettier": "^3.2.5"
   },
   "packageManager": "pnpm@9.1.4+sha256.30a1801ac4e723779efed13a21f4c39f9eb6c9fbb4ced101bce06b422593d7c9"
 }

@@ -1,5 +1,12 @@
 *
-!/src
+
+# bot
+!/packages/bot/src
+!/packages/bot/package.json
+!/packages/bot/tsconfig.json
+
+# root
 !/package.json
 !/tsconfig.json
 !/pnpm-lock.yaml
+!/pnpm-workspace.yaml
