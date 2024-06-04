@@ -1,8 +1,5 @@
 *
 
-# volume
-!/data/.gitkeep
-
 # bot
 !/packages/bot/src
 !/packages/bot/package.json
