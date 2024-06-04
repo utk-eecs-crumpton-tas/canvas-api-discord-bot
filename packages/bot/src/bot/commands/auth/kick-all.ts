@@ -15,6 +15,7 @@ export const NAME = "kick-all"
 export const CONFIRM_BUTTON_CUSTOM_ID = `${NAME}-confirm`
 export const CANCEL_BUTTON_CUSTOM_ID = `${NAME}-cancel`
 
+/** Get all guild members with the specified role excluding the guild owner. */
 async function getAuthedMembers(
   { members, ownerId }: Guild,
   discordAuthRoleId: string,
@@ -35,6 +36,11 @@ export async function executeConfirmButton(interaction: ButtonInteraction) {
     return
   }
 
+  await interaction.update({
+    content: "Kicking all authed users...",
+    components: [],
+  })
+
   const role = unwrapRole(guild.roles.cache.get(guildEntry.discordAuthRoleId))
 
   const authedMembers = await getAuthedMembers(
@@ -45,7 +51,7 @@ export async function executeConfirmButton(interaction: ButtonInteraction) {
   await Promise.all(authedMembers.map(member => member.kick()))
 
   console.log(`Kicked ${authedMembers.size} members with the ${role.name} role`)
-  await interaction.update({
+  await interaction.editReply({
     content: `All users with the *${role.name}* role have been kicked.`,
     components: [],
   })
