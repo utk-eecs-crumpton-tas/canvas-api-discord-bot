@@ -1,7 +1,7 @@
 FROM node:22
 
 # Copy project files
-WORKDIR /canvas-api-discord-bot
+WORKDIR /app
 COPY . .
 
 # Install dependencies
