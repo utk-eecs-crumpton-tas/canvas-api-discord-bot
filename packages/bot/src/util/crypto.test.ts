@@ -1,6 +1,5 @@
-import { unlink } from "node:fs/promises"
 import { afterAll, expect, test } from "vitest"
-import { readJSONFile } from "../util/fs.js"
+import { deleteFile, readJSONFile } from "../util/fs.js"
 import { decryptJSONFile, encryptJSONFile } from "./crypto.js"
 
 const TEST_FILENAME = "test.json"
@@ -24,5 +23,5 @@ test("encrypts and decrypts", async () => {
 })
 
 afterAll(async () => {
-  await unlink(TEST_FILENAME)
+  await deleteFile(TEST_FILENAME)
 })
