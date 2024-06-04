@@ -86,6 +86,7 @@ export async function executeModal(interaction: ModalSubmitInteraction) {
   const isOwner = member.id === guild.ownerId
 
   await member.roles.add(role)
+  console.log(`${user.username} has been given the role ${role.name}.`)
 
   // Can't set the nickname of the owner
   if (!isOwner) await member.setNickname(sessionData.name)
