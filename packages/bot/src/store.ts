@@ -8,6 +8,7 @@ const STORE_FILE = resolve(`${import.meta.dirname}/../../../guild-store.json`)
 const guildStoreSchema = z.record(
   z.string(),
   z.object({
+    canvasAccessToken: z.string(),
     canvasCourseId: z.string(),
     discordAuthRoleId: z.string(),
   }),

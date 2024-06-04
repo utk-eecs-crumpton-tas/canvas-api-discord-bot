@@ -1,11 +1,16 @@
-import { ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js"
+import {
+  ChatInputCommandInteraction,
+  PermissionFlagsBits,
+  SlashCommandBuilder,
+} from "discord.js"
 
 export const NAME = "ping"
 
 export function registerCommand() {
   return new SlashCommandBuilder()
     .setName(NAME)
-    .setDescription("Replies with Pong!")
+    .setDescription("Check if the bot is up and running.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
 }
 
 export async function executeCommand(interaction: ChatInputCommandInteraction) {

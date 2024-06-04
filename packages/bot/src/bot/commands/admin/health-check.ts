@@ -7,7 +7,6 @@ import {
 } from "discord.js"
 import { verifyCanvasCredentials } from "../../../apis/canvas.js"
 import { verifyEmailCredentials as verifyGmailCredentials } from "../../../apis/gmail.js"
-import { env } from "../../../env.js"
 import { readGuildEntry, type GuildEntry } from "../../../store.js"
 import { replyUnregistered } from "../helpers/replies.js"
 import { unwrapGuild } from "../helpers/unwrap.js"
@@ -31,15 +30,14 @@ function verifyDiscordAuthRoleId(
 
 export async function healthCheckRegistration(
   guild: Guild,
-  discordAuthRoleId: string,
-  canvasCourseId: string,
+  { canvasAccessToken, canvasCourseId, discordAuthRoleId }: GuildEntry,
 ): Promise<[boolean, string]> {
   const [roleIsVerified, roleStatus] = verifyDiscordAuthRoleId(
     guild,
     discordAuthRoleId,
   )
   const [canvasIsVerified, canvasStatus] = await verifyCanvasCredentials(
-    env.CANVAS_ACCESS_TOKEN,
+    canvasAccessToken,
     canvasCourseId,
   )
 
@@ -55,7 +53,7 @@ export async function healthCheckRegistration(
 
 export async function healthCheckStored(
   guild: Guild,
-  { discordAuthRoleId, canvasCourseId }: GuildEntry,
+  { canvasAccessToken, canvasCourseId, discordAuthRoleId }: GuildEntry,
 ): Promise<[boolean, string]> {
   const [roleIsVerified, roleStatus] = verifyDiscordAuthRoleId(
     guild,
@@ -63,7 +61,7 @@ export async function healthCheckStored(
   )
   const [gmailIsVerified, gmailStatus] = await verifyGmailCredentials()
   const [canvasIsVerified, canvasStatus] = await verifyCanvasCredentials(
-    env.CANVAS_ACCESS_TOKEN,
+    canvasAccessToken,
     canvasCourseId,
   )
 

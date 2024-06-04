@@ -15,7 +15,6 @@ import {
   hasAuthSession,
   verifyCode,
 } from "../../../auth/sessions.js"
-import { env } from "../../../env.js"
 import { readGuildEntry } from "../../../store.js"
 import { replyUnregistered } from "../helpers/replies.js"
 import {
@@ -145,7 +144,7 @@ export async function executeCommand(interaction: ChatInputCommandInteraction) {
   if (netid === null) throw new Error("Netid option is null")
 
   const canvasUser = await findCanvasUser(
-    env.CANVAS_ACCESS_TOKEN,
+    guildEntry.canvasAccessToken,
     guildEntry.canvasCourseId,
     netid,
   )

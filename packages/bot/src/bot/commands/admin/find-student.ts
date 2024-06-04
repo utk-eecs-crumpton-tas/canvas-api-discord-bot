@@ -4,7 +4,6 @@ import {
   SlashCommandBuilder,
 } from "discord.js"
 import { findCanvasUser } from "../../../apis/canvas.js"
-import { env } from "../../../env.js"
 import { readGuildEntry } from "../../../store.js"
 import { replyUnregistered } from "../helpers/replies.js"
 import { unwrapGuild } from "../helpers/unwrap.js"
@@ -36,7 +35,7 @@ export async function executeCommand(interaction: ChatInputCommandInteraction) {
   if (netid === null) throw new Error("netid is null")
 
   const student = await findCanvasUser(
-    env.CANVAS_ACCESS_TOKEN,
+    guildEntry.canvasAccessToken,
     guildEntry.canvasCourseId,
     netid,
   )

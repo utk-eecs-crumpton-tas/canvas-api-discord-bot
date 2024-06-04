@@ -12,16 +12,21 @@ import { hasGuildEntry, writeGuildEntry } from "../../../store.js"
 import { unwrapGuild } from "../helpers/unwrap.js"
 import { healthCheckRegistration } from "./health-check.js"
 
-const CANVAS_COURSE_ID_LENGTH = 6
-const DISCORD_ROLE_ID_LENGTH = 19
-
 export const NAME = "register-bot"
 
+const CANVAS_COURSE_ID_LENGTH = 6
+
 const CANVAS_COURSE_ID_CUSTOM_ID = `${NAME}-canvas-course-id`
+const CANVAS_ACCESS_TOKEN_CUSTOM_ID = `${NAME}-canvas-access-token`
 const DISCORD_AUTH_ROLE_ID_CUSTOM_ID = `${NAME}-discord-auth-role-id`
 
 function createModal() {
   const modal = new ModalBuilder().setCustomId(NAME).setTitle("Join the server")
+
+  const canvasAccessToken = new TextInputBuilder()
+    .setCustomId(CANVAS_ACCESS_TOKEN_CUSTOM_ID)
+    .setLabel("Canvas access token")
+    .setStyle(TextInputStyle.Short)
 
   const canvasCourseId = new TextInputBuilder()
     .setCustomId(CANVAS_COURSE_ID_CUSTOM_ID)
@@ -34,9 +39,10 @@ function createModal() {
     .setCustomId(DISCORD_AUTH_ROLE_ID_CUSTOM_ID)
     .setLabel("Discord role ID for authenticated users")
     .setStyle(TextInputStyle.Short)
-    .setMinLength(DISCORD_ROLE_ID_LENGTH)
-    .setMaxLength(DISCORD_ROLE_ID_LENGTH)
 
+  modal.addComponents(
+    new ActionRowBuilder<TextInputBuilder>().addComponents(canvasAccessToken),
+  )
   modal.addComponents(
     new ActionRowBuilder<TextInputBuilder>().addComponents(canvasCourseId),
   )
@@ -50,6 +56,9 @@ function createModal() {
 export async function executeModal(interaction: ModalSubmitInteraction) {
   const guild = unwrapGuild(interaction)
 
+  const canvasAccessToken = interaction.fields.getTextInputValue(
+    CANVAS_ACCESS_TOKEN_CUSTOM_ID,
+  )
   const canvasCourseId = interaction.fields.getTextInputValue(
     CANVAS_COURSE_ID_CUSTOM_ID,
   )
@@ -57,11 +66,13 @@ export async function executeModal(interaction: ModalSubmitInteraction) {
     DISCORD_AUTH_ROLE_ID_CUSTOM_ID,
   )
 
-  const [isVerified, status] = await healthCheckRegistration(
-    guild,
-    discordAuthRoleId,
+  const guildEntry = {
+    canvasAccessToken,
     canvasCourseId,
-  )
+    discordAuthRoleId,
+  }
+
+  const [isVerified, status] = await healthCheckRegistration(guild, guildEntry)
 
   if (!isVerified) {
     console.log(`Guild registration failed: ${guild.name}`)
@@ -73,10 +84,7 @@ export async function executeModal(interaction: ModalSubmitInteraction) {
   }
 
   console.log(`Guild data stored: ${guild.name}`)
-  await writeGuildEntry(guild.id, {
-    canvasCourseId,
-    discordAuthRoleId,
-  })
+  await writeGuildEntry(guild.id, guildEntry)
 
   console.log(`Guild registration succeeded: ${guild.name}`)
   await interaction.reply({
