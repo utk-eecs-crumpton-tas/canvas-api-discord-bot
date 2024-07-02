@@ -7,3 +7,5 @@ node_modules
 
 /credentials.json
 /data
+
+.DS_Store

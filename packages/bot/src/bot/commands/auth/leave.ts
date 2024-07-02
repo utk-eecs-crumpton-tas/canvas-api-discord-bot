@@ -32,6 +32,7 @@ export async function executeConfirmButton(interaction: ButtonInteraction) {
 
   const isOwner = member.id === guild.ownerId
   await member.roles.remove(role)
+  console.log(`${role.name} role has been removed from ${user.username}.`)
   if (!isOwner) await member.setNickname(null)
 
   console.log(`${user.username} has left the server.`)
