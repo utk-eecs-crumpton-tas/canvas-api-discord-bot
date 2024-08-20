@@ -1,5 +1,4 @@
 {
   "semi": false,
-  "arrowParens": "avoid",
-  "plugins": ["prettier-plugin-jsdoc"]
+  "arrowParens": "avoid"
 }
