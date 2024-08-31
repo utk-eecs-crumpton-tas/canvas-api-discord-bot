@@ -3,7 +3,6 @@ import {
   ChatInputCommandInteraction,
   ModalBuilder,
   ModalSubmitInteraction,
-  Role,
   SlashCommandBuilder,
   TextInputBuilder,
   TextInputStyle,
@@ -16,6 +15,7 @@ import {
   verifyCode,
 } from "../../../auth/sessions.js"
 import { readGuildEntry } from "../../../store.js"
+import { pre } from "../../../util/logs.js"
 import { replyUnregistered } from "../helpers/replies.js"
 import {
   unwrapGuild,
@@ -62,16 +62,16 @@ export async function executeModal(interaction: ModalSubmitInteraction) {
   )
 
   if (verificationStatus === "no-session") {
-    console.log(`${user.username} has no auth session.`)
+    console.log(pre(interaction), `no auth session found`)
     await interaction.reply({
-      content: "No auth session found.",
+      content: "No auth session found. Please try to join the server again.",
       ephemeral: true,
     })
     return
   }
 
   if (verificationStatus === "failed") {
-    console.log(`${user.username} entered an invalid verification code.`)
+    console.log(pre(interaction), "invalid verification code entered")
     await interaction.reply({
       content: `Invalid verification code. Attempts remaining: **${sessionData.remainingTries}**`,
       ephemeral: true,
@@ -80,21 +80,21 @@ export async function executeModal(interaction: ModalSubmitInteraction) {
   }
 
   // Add the role to the user and set their nickname to their name on Canvas
-  const role = guild.roles.cache.get(guildEntry.discordAuthRoleId)
-  if (!(role instanceof Role)) throw new Error("Role not found")
+  const role = unwrapRole(guild.roles.cache.get(guildEntry.discordAuthRoleId))
 
   const isOwner = member.id === guild.ownerId
 
   await member.roles.add(role)
-  console.log(`${user.username} has been given the role ${role.name}.`)
 
   // Can't set the nickname of the owner
   if (!isOwner) await member.setNickname(sessionData.name)
   console.log(
-    `${sessionData.login_id} has been authed and their nickname set to ${sessionData.name}.`,
+    pre(interaction),
+    `authed ${sessionData.login_id} with ${role.name} role and "${sessionData.name}" nickname`,
   )
+
   await interaction.reply({
-    content: `${sessionData.login_id}, successfully joined the server!`,
+    content: `You successfully joined the server!`,
     ephemeral: true,
   })
 }
@@ -125,7 +125,7 @@ export async function executeCommand(interaction: ChatInputCommandInteraction) {
   const role = unwrapRole(guild.roles.cache.get(guildEntry.discordAuthRoleId))
 
   if (member.roles.cache.has(role.id)) {
-    console.log(`${user.username} is already in the server.`)
+    console.log(pre(interaction), "user already authed")
     await interaction.reply({
       content: "You are already in the server",
       ephemeral: true,
@@ -136,13 +136,18 @@ export async function executeCommand(interaction: ChatInputCommandInteraction) {
   const verificationModal = createModal()
 
   if (hasAuthSession(user.id)) {
-    console.log(`${user.username} already has an auth session.`)
+    console.log(pre(interaction), "resuming auth session")
     await interaction.showModal(verificationModal)
     return
   }
 
   const netid = interaction.options.getString("netid")
   if (netid === null) throw new Error("Netid option is null")
+
+  console.log(
+    pre(interaction),
+    `attempting to join server with "${netid}" netid`,
+  )
 
   const canvasUser = await findCanvasUser(
     guildEntry.canvasAccessToken,
@@ -151,10 +156,9 @@ export async function executeCommand(interaction: ChatInputCommandInteraction) {
   )
 
   if (canvasUser === null) {
-    console.log(`${user.username} query "${netid}" returned no results.`)
+    console.log(pre(interaction), `query "${netid}" returned no results`)
     await interaction.reply({
-      content:
-        "You are not a student in the class. You cannot join the server.",
+      content: "Cannot join server with the netid entered.",
       ephemeral: true,
     })
     return
@@ -164,7 +168,7 @@ export async function executeCommand(interaction: ChatInputCommandInteraction) {
 
   const isSent = await emailVerificationCode({ netid, verificationCode })
   if (!isSent) {
-    console.log(`${user.username} could not be sent a verification code.`)
+    console.log(pre(interaction), "failed to email verification code")
     await interaction.reply({
       content: "Emailing the verification code failed. Please try again later.",
       ephemeral: true,
@@ -172,6 +176,6 @@ export async function executeCommand(interaction: ChatInputCommandInteraction) {
     return
   }
 
-  console.log(`${user.username} has been sent a verification code.`)
+  console.log(pre(interaction), `verification code emailed`)
   await interaction.showModal(verificationModal)
 }

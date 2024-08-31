@@ -8,6 +8,7 @@ import {
 import { verifyCanvasCredentials } from "../../../apis/canvas.js"
 import { verifyEmailCredentials as verifyGmailCredentials } from "../../../apis/gmail.js"
 import { readGuildEntry, type GuildEntry } from "../../../store.js"
+import { pre } from "../../../util/logs.js"
 import { replyUnregistered } from "../helpers/replies.js"
 import { unwrapGuild } from "../helpers/unwrap.js"
 
@@ -95,8 +96,10 @@ export async function executeCommand(interaction: ChatInputCommandInteraction) {
   const [isVerified, status] = await healthCheckStored(guild, guildEntry)
 
   console.log(
-    `Guild health check ${isVerified ? "succeeded" : "failed"}: ${guild.name}`,
+    pre(interaction),
+    `guild health check ${isVerified ? "succeeded" : "failed"}`,
   )
+
   await interaction.reply({
     content: status,
     ephemeral: true,

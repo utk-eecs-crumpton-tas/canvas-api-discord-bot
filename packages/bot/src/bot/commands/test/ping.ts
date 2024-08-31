@@ -3,6 +3,7 @@ import {
   PermissionFlagsBits,
   SlashCommandBuilder,
 } from "discord.js"
+import { pre } from "../../../util/logs"
 
 export const NAME = "ping"
 
@@ -14,7 +15,7 @@ export function registerCommand() {
 }
 
 export async function executeCommand(interaction: ChatInputCommandInteraction) {
-  console.log(`${interaction.user.username} pinged the bot!`)
+  console.log(pre(interaction), "bot pinged!")
   await interaction.reply({
     content: "Bot is up and running!",
     ephemeral: true,

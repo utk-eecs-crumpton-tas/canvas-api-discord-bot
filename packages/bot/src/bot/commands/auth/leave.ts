@@ -4,6 +4,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js"
 import { readGuildEntry } from "../../../store.js"
+import { pre } from "../../../util/logs.js"
 import { createConfirmCancelButtons } from "../helpers/confirm-cancel-buttons.js"
 import { replyUnregistered } from "../helpers/replies.js"
 import {
@@ -32,23 +33,24 @@ export async function executeConfirmButton(interaction: ButtonInteraction) {
 
   const isOwner = member.id === guild.ownerId
   await member.roles.remove(role)
-  console.log(`${role.name} role has been removed from ${user.username}.`)
+  console.log(pre(interaction), `${role.name} role removed`)
   if (!isOwner) await member.setNickname(null)
 
-  console.log(`${user.username} has left the server.`)
   await interaction.update({
-    content: `Removed the ${role.name} role from ${user.username}`,
+    content: "You have left the server",
     components: [],
   })
+
+  console.log(pre(interaction), `left server`)
 }
 
 export async function executeCancelButton(interaction: ButtonInteraction) {
-  const { user } = interaction
-  console.log(`${user.username} canceled leaving the server.`)
   await interaction.update({
     content: "Canceled",
     components: [],
   })
+
+  console.log(pre(interaction), "canceled leaving")
 }
 
 export function registerCommand() {
@@ -71,7 +73,7 @@ export async function executeCommand(interaction: ChatInputCommandInteraction) {
   const role = unwrapRole(guild.roles.cache.get(guildEntry.discordAuthRoleId))
 
   if (!member.roles.cache.has(role.id)) {
-    console.log(`${member.user.username} is not an authed member.`)
+    console.log(pre(interaction), `user is not an authed member of the server`)
     await interaction.reply({
       content: "You are not in the server",
       ephemeral: true,
@@ -89,10 +91,11 @@ export async function executeCommand(interaction: ChatInputCommandInteraction) {
     },
   )
 
-  console.log(`${member.user.username} requested to leave the server.`)
   await interaction.reply({
     content: "Are you sure you want leave the server?",
     components: [buttons],
     ephemeral: true,
   })
+
+  console.log(pre(interaction), "user requested to leave the server")
 }

@@ -5,6 +5,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js"
 import { deleteGuildEntry, hasGuildEntry } from "../../../store.js"
+import { pre } from "../../../util/logs.js"
 import { createConfirmCancelButtons } from "../helpers/confirm-cancel-buttons.js"
 import { replyUnregistered } from "../helpers/replies.js"
 import { unwrapGuild } from "../helpers/unwrap.js"
@@ -18,21 +19,21 @@ export async function executeConfirmButton(interaction: ButtonInteraction) {
 
   await deleteGuildEntry(guild.id)
 
-  console.log(`Guild unregistered: ${guild.name}`)
   await interaction.update({
     content: "Your server has been removed from the bot.",
     components: [],
   })
+
+  console.log(pre(interaction), `confirmed`)
 }
 
 export async function executeCancelButton(interaction: ButtonInteraction) {
-  const guild = unwrapGuild(interaction)
-  console.log(`Guild unregistration canceled: ${guild.name}`)
-
   await interaction.update({
     content: "Canceled",
     components: [],
   })
+
+  console.log(pre(interaction), `canceled`)
 }
 
 export function registerCommand() {
@@ -60,7 +61,6 @@ export async function executeCommand(interaction: ChatInputCommandInteraction) {
     },
   )
 
-  console.log(`Guild unregistration started: ${guild.name} `)
   await interaction.reply({
     content:
       "Are you sure you want to remove all the data for your server from the bot? This action cannot be undone.",

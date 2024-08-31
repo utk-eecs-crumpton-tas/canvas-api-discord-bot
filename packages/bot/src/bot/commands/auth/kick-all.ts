@@ -7,6 +7,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js"
 import { readGuildEntry } from "../../../store.js"
+import { pre } from "../../../util/logs.js"
 import { createConfirmCancelButtons } from "../helpers/confirm-cancel-buttons.js"
 import { replyUnregistered } from "../helpers/replies.js"
 import { unwrapGuild, unwrapRole } from "../helpers/unwrap.js"
@@ -48,9 +49,18 @@ export async function executeConfirmButton(interaction: ButtonInteraction) {
     guildEntry.discordAuthRoleId,
   )
 
+  console.log(
+    pre(interaction),
+    `Kicking ${authedMembers.size} members with the ${role.name} role...`,
+  )
+
   await Promise.all(authedMembers.map(member => member.kick()))
 
-  console.log(`Kicked ${authedMembers.size} members with the ${role.name} role`)
+  console.log(
+    pre(interaction),
+    `Kicked ${authedMembers.size} members with the ${role.name} role`,
+  )
+
   await interaction.editReply({
     content: `All users with the *${role.name}* role have been kicked.`,
     components: [],

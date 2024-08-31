@@ -2,6 +2,7 @@ import type { Interaction } from "discord.js"
 import { REST, Routes } from "discord.js"
 import { z } from "zod"
 import { env } from "../../env.js"
+import { pre } from "../../util/logs.js"
 import * as findStudent from "./admin/find-student.js"
 import * as healthCheck from "./admin/health-check.js"
 import * as registerBot from "./admin/register-bot.js"
@@ -55,67 +56,51 @@ const buttons = new Map(
 )
 
 export async function handleInteractionCreate(interaction: Interaction) {
-  const guildLog =
-    interaction.guild === null
-      ? "in UNKNOWN GUILD"
-      : `in ${interaction.guild.name}`
-
   try {
+    console.log(pre(interaction), "started")
     if (interaction.isChatInputCommand()) {
-      const chatInputCommandLog = `${interaction.commandName} ${guildLog}`
-
-      console.log(`Chat input interaction started: ${chatInputCommandLog}`)
       const execute = chatInputCommands.get(interaction.commandName)
-      if (execute === undefined)
-        throw new Error(`Unknown command: ${chatInputCommandLog}`)
+      if (execute === undefined) throw new Error(`${pre(interaction)} unknown`)
 
       await execute(interaction)
-
-      console.log(`Chat input interaction complete: ${chatInputCommandLog}`)
     } else if (interaction.isModalSubmit()) {
-      const modalSubmitLog = `${interaction.customId} ${guildLog}`
-
-      console.log(`Modal submit interaction started: ${modalSubmitLog}`)
       const execute = modalSubmits.get(interaction.customId)
-      if (execute === undefined)
-        throw new Error(`Unknown modal custom ID: ${modalSubmitLog}`)
+      if (execute === undefined) throw new Error(`${pre(interaction)} unknown`)
 
       await execute(interaction)
-
-      console.log(`Modal submit interaction complete: ${modalSubmitLog}`)
     } else if (interaction.isButton()) {
-      const buttonLog = `${interaction.customId} ${guildLog}`
-
-      console.log(`Button interaction started: ${buttonLog}`)
-
       const execute = buttons.get(interaction.customId)
-      if (execute === undefined)
-        throw new Error(`Unknown button custom ID: ${buttonLog}`)
+      if (execute === undefined) throw new Error(`${pre(interaction)} unknown`)
 
       await execute(interaction)
-
-      console.log(`Button interaction complete: ${buttonLog}`)
     } else {
       throw new Error(
-        `Unhandled interaction type: ${interaction.type} ${guildLog}`,
+        `${pre(interaction)} unhandled interaction type: ${interaction.type}`,
       )
     }
+    console.log(pre(interaction), "finished")
   } catch (error) {
+    console.log(pre(interaction), "failed")
     console.error(error)
 
     if (!interaction.isRepliable()) return
 
-    if (interaction.replied || interaction.deferred) {
-      await interaction.editReply({
-        content: "An error occurred while executing this command.",
-      })
-      console.error(`Edited reply with error message ${guildLog}`)
-    } else {
-      await interaction.reply({
-        content: "An error occurred while executing this command.",
-        ephemeral: true,
-      })
-      console.error(`Replied with error message ${guildLog}`)
+    try {
+      if (interaction.replied || interaction.deferred) {
+        await interaction.editReply({
+          content: "An error occurred while executing this command.",
+        })
+        console.error(pre(interaction), `edited reply with error message`)
+      } else {
+        await interaction.reply({
+          content: "An error occurred while executing this command.",
+          ephemeral: true,
+        })
+        console.error(pre(interaction), `replied with error message`)
+      }
+    } catch (error) {
+      console.log(pre(interaction), "catch reply failed")
+      console.error(error)
     }
   }
 }
@@ -127,19 +112,19 @@ const guildRESTSchema = z.object({
 export async function registerCommands() {
   const rest = new REST().setToken(env.DISCORD_BOT_TOKEN)
 
-  const { length } = commandData
-
   await Promise.all(
     env.DISCORD_GUILD_IDS.map(async id => {
       const { name } = guildRESTSchema.parse(await rest.get(Routes.guild(id)))
-      console.log(`Refreshing ${length} slash commands for ${name}...`)
+      console.log(
+        `Refreshing ${commandData.length} slash commands for ${name}...`,
+      )
 
       await rest.put(
         Routes.applicationGuildCommands(env.DISCORD_CLIENT_ID, id),
         { body: commandData.map(command => command().toJSON()) },
       )
 
-      console.log(`Refreshed ${length} slash commands for ${name}.`)
+      console.log(`Refreshed ${commandData.length} slash commands for ${name}.`)
     }),
   )
 }

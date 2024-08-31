@@ -45,5 +45,5 @@
       }
     }
   },
-  "postCreateCommand": "pnpm i"
+  "postCreateCommand": "corepack install && pnpm i"
 }

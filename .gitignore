@@ -3,7 +3,7 @@ node_modules
 .pnpm-store
 
 *.env
-!/example.env
+!example.env
 
 /credentials.json
 /data

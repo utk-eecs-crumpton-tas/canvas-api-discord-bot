@@ -9,6 +9,7 @@ import {
   TextInputStyle,
 } from "discord.js"
 import { hasGuildEntry, writeGuildEntry } from "../../../store.js"
+import { pre } from "../../../util/logs.js"
 import { unwrapGuild } from "../helpers/unwrap.js"
 import { healthCheckRegistration } from "./health-check.js"
 
@@ -75,7 +76,7 @@ export async function executeModal(interaction: ModalSubmitInteraction) {
   const [isVerified, status] = await healthCheckRegistration(guild, guildEntry)
 
   if (!isVerified) {
-    console.log(`Guild registration failed: ${guild.name}`)
+    console.log(pre(interaction), "guild registration failed")
     await interaction.reply({
       content: status,
       ephemeral: true,
@@ -83,10 +84,10 @@ export async function executeModal(interaction: ModalSubmitInteraction) {
     return
   }
 
-  console.log(`Guild data stored: ${guild.name}`)
+  console.log(pre(interaction), "guild data stored")
   await writeGuildEntry(guild.id, guildEntry)
 
-  console.log(`Guild registration succeeded: ${guild.name}`)
+  console.log(pre(interaction), "guild registration succeeded")
   await interaction.reply({
     content: status,
     ephemeral: true,
@@ -104,7 +105,7 @@ export async function executeCommand(interaction: ChatInputCommandInteraction) {
   const guild = unwrapGuild(interaction)
 
   if (hasGuildEntry(guild.id)) {
-    console.log(`The bot is already registered with the guild: ${guild.name}.`)
+    console.log(pre(interaction), "bot already registered")
     await interaction.reply({
       content: "The bot is already registered with this server.",
       ephemeral: true,
