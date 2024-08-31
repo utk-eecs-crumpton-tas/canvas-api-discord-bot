@@ -45,8 +45,7 @@ RUN sed -i \
 # RUN curl -fsSL https://deb.nodesource.com/setup_current.x | bash -
 # RUN apt-get -y install nodejs
 # RUN npm -g i npm
-RUN corepack enable
-RUN corepack install -g pnpm
+RUN corepack enable pnpm
 
 # deno
 RUN curl -fsSL https://deno.land/install.sh | sh

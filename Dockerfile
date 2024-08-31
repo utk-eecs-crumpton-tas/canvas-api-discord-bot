@@ -5,7 +5,8 @@ WORKDIR /app
 COPY . .
 
 # Install dependencies
-RUN corepack enable
+RUN corepack enable pnpm
+RUN corepack install
 RUN pnpm i --frozen-lockfile
 
 # Build project
