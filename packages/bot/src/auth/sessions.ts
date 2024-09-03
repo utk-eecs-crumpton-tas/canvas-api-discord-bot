@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto"
-import type { CanvasUser } from "../apis/canvas.js"
+import type { CanvasUser } from "../apis/canvas.ts"
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000
 const MAX_VERIFICATION_TRIES = 3

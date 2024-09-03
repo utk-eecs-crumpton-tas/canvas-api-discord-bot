@@ -1,6 +1,6 @@
 import { Client, Events } from "discord.js"
-import { env } from "../env.js"
-import { handleInteractionCreate, registerCommands } from "./commands/index.js"
+import { env } from "../env.ts"
+import { handleInteractionCreate, registerCommands } from "./commands/index.ts"
 
 export async function createBot() {
   await registerCommands()

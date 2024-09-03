@@ -1,5 +1,5 @@
 import { access, mkdir, readFile, unlink, writeFile } from "node:fs/promises"
-import { getErrorCode } from "./error.js"
+import { getErrorCode } from "./error.ts"
 
 function isPathNotFoundError(error: unknown) {
   return getErrorCode(error) === "ENOENT"

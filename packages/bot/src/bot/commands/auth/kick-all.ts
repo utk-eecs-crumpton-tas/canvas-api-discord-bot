@@ -6,11 +6,11 @@ import {
   PermissionFlagsBits,
   SlashCommandBuilder,
 } from "discord.js"
-import { readGuildEntry } from "../../../store.js"
-import { pre } from "../../../util/logs.js"
-import { createConfirmCancelButtons } from "../helpers/confirm-cancel-buttons.js"
-import { replyUnregistered } from "../helpers/replies.js"
-import { unwrapGuild, unwrapRole } from "../helpers/unwrap.js"
+import { readGuildEntry } from "../../../store.ts"
+import { pre } from "../../../util/logs.ts"
+import { createConfirmCancelButtons } from "../helpers/confirm-cancel-buttons.ts"
+import { replyUnregistered } from "../helpers/replies.ts"
+import { unwrapGuild, unwrapRole } from "../helpers/unwrap.ts"
 
 export const NAME = "kick-all"
 export const CONFIRM_BUTTON_CUSTOM_ID = `${NAME}-confirm`

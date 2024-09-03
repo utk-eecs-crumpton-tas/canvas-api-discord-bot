@@ -1,6 +1,6 @@
 import { afterAll, expect, test } from "vitest"
-import { deleteFile, readJSONFile } from "../util/fs.js"
-import { decryptJSONFile, encryptJSONFile } from "./crypto.js"
+import { deleteFile, readJSONFile } from "../util/fs.ts"
+import { decryptJSONFile, encryptJSONFile } from "./crypto.ts"
 
 const TEST_FILENAME = "test.json"
 

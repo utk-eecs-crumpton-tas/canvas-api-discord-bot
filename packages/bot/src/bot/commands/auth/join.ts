@@ -7,21 +7,21 @@ import {
   TextInputBuilder,
   TextInputStyle,
 } from "discord.js"
-import { findCanvasUser } from "../../../apis/canvas.js"
-import { emailVerificationCode } from "../../../apis/gmail.js"
+import { findCanvasUser } from "../../../apis/canvas.ts"
+import { emailVerificationCode } from "../../../apis/gmail.ts"
 import {
   createAuthSession,
   hasAuthSession,
   verifyCode,
-} from "../../../auth/sessions.js"
-import { readGuildEntry } from "../../../store.js"
-import { pre } from "../../../util/logs.js"
-import { replyUnregistered } from "../helpers/replies.js"
+} from "../../../auth/sessions.ts"
+import { readGuildEntry } from "../../../store.ts"
+import { pre } from "../../../util/logs.ts"
+import { replyUnregistered } from "../helpers/replies.ts"
 import {
   unwrapGuild,
   unwrapGuildMember,
   unwrapRole,
-} from "../helpers/unwrap.js"
+} from "../helpers/unwrap.ts"
 
 export const NAME = "join-server"
 const VERIFICATION_CODE_CUSTOM_ID = `${NAME}-verification-code`

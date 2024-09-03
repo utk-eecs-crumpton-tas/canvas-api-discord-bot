@@ -8,10 +8,10 @@ import {
   TextInputBuilder,
   TextInputStyle,
 } from "discord.js"
-import { hasGuildEntry, writeGuildEntry } from "../../../store.js"
-import { pre } from "../../../util/logs.js"
-import { unwrapGuild } from "../helpers/unwrap.js"
-import { healthCheckRegistration } from "./health-check.js"
+import { hasGuildEntry, writeGuildEntry } from "../../../store.ts"
+import { pre } from "../../../util/logs.ts"
+import { unwrapGuild } from "../helpers/unwrap.ts"
+import { healthCheckRegistration } from "./health-check.ts"
 
 export const NAME = "register-bot"
 

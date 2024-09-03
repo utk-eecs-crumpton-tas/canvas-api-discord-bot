@@ -1,7 +1,7 @@
 import { resolve } from "node:path"
 import { z } from "zod"
-import { decryptJSONFile, encryptJSONFile } from "./util/crypto.js"
-import { createDirectory, pathExists } from "./util/fs.js"
+import { decryptJSONFile, encryptJSONFile } from "./util/crypto.ts"
+import { createDirectory, pathExists } from "./util/fs.ts"
 
 const STORE_DIR = resolve(import.meta.dirname, "..", "..", "..", "data")
 const STORE_FILE = resolve(STORE_DIR, "guild-store.json")

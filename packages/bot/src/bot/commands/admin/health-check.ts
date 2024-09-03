@@ -5,12 +5,12 @@ import {
   SlashCommandBuilder,
   type Guild,
 } from "discord.js"
-import { verifyCanvasCredentials } from "../../../apis/canvas.js"
-import { verifyEmailCredentials as verifyGmailCredentials } from "../../../apis/gmail.js"
-import { readGuildEntry, type GuildEntry } from "../../../store.js"
-import { pre } from "../../../util/logs.js"
-import { replyUnregistered } from "../helpers/replies.js"
-import { unwrapGuild } from "../helpers/unwrap.js"
+import { verifyCanvasCredentials } from "../../../apis/canvas.ts"
+import { verifyEmailCredentials as verifyGmailCredentials } from "../../../apis/gmail.ts"
+import { readGuildEntry, type GuildEntry } from "../../../store.ts"
+import { pre } from "../../../util/logs.ts"
+import { replyUnregistered } from "../helpers/replies.ts"
+import { unwrapGuild } from "../helpers/unwrap.ts"
 
 function getStatusIcon(status: boolean) {
   return status ? "✅" : "❌"

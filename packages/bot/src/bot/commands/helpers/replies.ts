@@ -3,7 +3,7 @@ import type {
   ChatInputCommandInteraction,
   ModalSubmitInteraction,
 } from "discord.js"
-import { pre } from "../../../util/logs.js"
+import { pre } from "../../../util/logs.ts"
 
 export async function replyUnregistered(
   interaction:

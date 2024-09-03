@@ -3,10 +3,10 @@ import {
   PermissionFlagsBits,
   SlashCommandBuilder,
 } from "discord.js"
-import { findCanvasUser } from "../../../apis/canvas.js"
-import { readGuildEntry } from "../../../store.js"
-import { replyUnregistered } from "../helpers/replies.js"
-import { unwrapGuild } from "../helpers/unwrap.js"
+import { findCanvasUser } from "../../../apis/canvas.ts"
+import { readGuildEntry } from "../../../store.ts"
+import { replyUnregistered } from "../helpers/replies.ts"
+import { unwrapGuild } from "../helpers/unwrap.ts"
 
 export const NAME = "find-student"
 

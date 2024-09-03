@@ -2,7 +2,7 @@ import { gmail } from "@googleapis/gmail"
 import dedent from "dedent"
 import { GaxiosError } from "gaxios"
 import { google } from "googleapis"
-import { env } from "../env.js"
+import { env } from "../env.ts"
 
 const authClient = new google.auth.OAuth2(
   env.GOOGLE_CLIENT_ID,

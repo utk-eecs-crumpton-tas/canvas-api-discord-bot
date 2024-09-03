@@ -6,8 +6,9 @@
   "scripts": {
     "start": "pnpm --filter ./packages/bot start",
     "build": "pnpm --filter ./packages/bot build",
-    "clean": "pnpm --filter ./packages/bot clean",
     "dev": "pnpm --filter ./packages/bot dev",
+    "test": "pnpm --filter ./packages/bot test",
+    "clean": "pnpm --filter ./packages/bot clean",
     "start:server": "pnpm --filter ./packages/server start",
     "format": "prettier -w .",
     "lint": "eslint .",

@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto"
 import { z } from "zod"
-import { env } from "../env.js"
-import { readJSONFile, writeJSONFile } from "../util/fs.js"
+import { env } from "../env.ts"
+import { readJSONFile, writeJSONFile } from "../util/fs.ts"
 
 const ALGORITHM = "aes-256-ctr"
 
