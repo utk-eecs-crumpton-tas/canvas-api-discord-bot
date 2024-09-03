@@ -3,7 +3,7 @@ import {
   PermissionFlagsBits,
   SlashCommandBuilder,
 } from "discord.js"
-import { pre } from "../../../util/logs"
+import { pre } from "../../../util/logs.js"
 
 export const NAME = "ping"
 

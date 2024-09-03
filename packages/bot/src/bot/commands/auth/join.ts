@@ -144,10 +144,7 @@ export async function executeCommand(interaction: ChatInputCommandInteraction) {
   const netid = interaction.options.getString("netid")
   if (netid === null) throw new Error("Netid option is null")
 
-  console.log(
-    pre(interaction),
-    `attempting to join server with "${netid}" netid`,
-  )
+  console.log(pre(interaction), `user entered "${netid}"`)
 
   const canvasUser = await findCanvasUser(
     guildEntry.canvasAccessToken,
@@ -176,6 +173,6 @@ export async function executeCommand(interaction: ChatInputCommandInteraction) {
     return
   }
 
-  console.log(pre(interaction), `verification code emailed`)
+  console.log(pre(interaction), `emailed verification code`)
   await interaction.showModal(verificationModal)
 }

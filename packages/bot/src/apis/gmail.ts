@@ -84,6 +84,6 @@ export async function emailVerificationCode({
     return false
   }
 
-  console.log(`Email send to: ${toEmailAddress}`)
+  console.log(`[GMAIL]: Email send to: ${toEmailAddress}`)
   return true
 }
