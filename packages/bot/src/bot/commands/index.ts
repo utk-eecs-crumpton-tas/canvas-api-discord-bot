@@ -112,19 +112,42 @@ const guildRESTSchema = z.object({
 export async function registerCommands() {
   const rest = new REST().setToken(env.DISCORD_BOT_TOKEN)
 
-  await Promise.all(
-    env.DISCORD_GUILD_IDS.map(async id => {
-      const { name } = guildRESTSchema.parse(await rest.get(Routes.guild(id)))
-      console.log(
-        `Refreshing ${commandData.length} slash commands for ${name}...`,
-      )
+  console.log("Refreshing slash commands...")
 
-      await rest.put(
-        Routes.applicationGuildCommands(env.DISCORD_CLIENT_ID, id),
-        { body: commandData.map(command => command().toJSON()) },
-      )
+  const results = await Promise.all(
+    env.DISCORD_GUILD_IDS.map(async (id): Promise<[null | unknown, string]> => {
+      let name
 
-      console.log(`Refreshed ${commandData.length} slash commands for ${name}.`)
+      try {
+        void ({ name } = guildRESTSchema.parse(
+          await rest.get(Routes.guild(id)),
+        ))
+      } catch (error) {
+        return [error, `Failed to get guild name for ${id}.`]
+      }
+
+      try {
+        await rest.put(
+          Routes.applicationGuildCommands(env.DISCORD_CLIENT_ID, id),
+          { body: commandData.map(command => command().toJSON()) },
+        )
+      } catch (error) {
+        return [error, `Failed to refresh slash commands for ${name}.`]
+      }
+
+      return [
+        null,
+        `Refreshed ${commandData.length} slash commands for ${name}.`,
+      ]
     }),
   )
+
+  for (const [error, message] of results) {
+    if (error === null) {
+      console.log(message)
+    } else {
+      console.error(message)
+      console.error(error) // DiscordAPIError
+    }
+  }
 }
