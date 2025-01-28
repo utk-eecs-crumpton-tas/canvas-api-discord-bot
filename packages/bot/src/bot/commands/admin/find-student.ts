@@ -34,19 +34,14 @@ export async function executeCommand(interaction: ChatInputCommandInteraction) {
   const netid = interaction.options.getString("netid")
   if (netid === null) throw new Error("netid is null")
 
-  const student = await findCanvasUser(
+  const [_canvasUser, canvasUserStatus] = await findCanvasUser(
     guildEntry.canvasAccessToken,
     guildEntry.canvasCourseId,
     netid,
   )
 
-  const content =
-    student !== null
-      ? `Student with netid "${netid}" **is** in the class.`
-      : `Student with netid "${netid}" **is not** in the class.`
-
   await interaction.reply({
-    content,
+    content: canvasUserStatus,
     ephemeral: true,
   })
 }
