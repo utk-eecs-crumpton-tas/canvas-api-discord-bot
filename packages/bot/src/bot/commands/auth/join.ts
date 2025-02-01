@@ -146,14 +146,14 @@ export async function executeCommand(interaction: ChatInputCommandInteraction) {
 
   console.log(pre(interaction), `user entered "${netid}"`)
 
-  const canvasUser = await findCanvasUser(
+  const [canvasUser, canvasUserStatus] = await findCanvasUser(
     guildEntry.canvasAccessToken,
     guildEntry.canvasCourseId,
     netid,
   )
 
   if (canvasUser === null) {
-    console.log(pre(interaction), `query "${netid}" returned no results`)
+    console.log(pre(interaction), canvasUserStatus)
     await interaction.reply({
       content: "Cannot join server with the netid entered.",
       ephemeral: true,

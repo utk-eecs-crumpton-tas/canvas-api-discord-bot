@@ -55,7 +55,7 @@ async function fetchCanvas(
     },
   )
 
-  if (throwOnError && !response.ok) {
+  if (throwOnError === true && !response.ok) {
     console.error(response)
     throw new Error(
       `Canvas API request failed: ${response.statusText} (${response.status})`,
@@ -121,9 +121,9 @@ export async function findCanvasUser(
   canvasAccessToken: string,
   courseId: string,
   netid: string,
-) {
+): Promise<[CanvasUser | null, string]> {
   // Canvas sends a 400 error if the query is only one character long
-  if (netid.length <= 1) return null
+  if (netid.length <= 1) return [null, `Search query too short: ${netid}`]
 
   const response = await fetchCanvas(
     canvasAccessToken,
@@ -138,15 +138,20 @@ export async function findCanvasUser(
 
   const data = await response.json()
 
-  const parsedData = canvasUsersSchema.parse(data)
-  if (parsedData.length !== 1) return null
+  const canvasUsers = canvasUsersSchema
+    .parse(data)
+    .filter(({ login_id }) => login_id == netid)
 
-  const [student] = parsedData
+  if (canvasUsers.length > 1) return [null, `Multiple users found for ${netid}`]
+  if (canvasUsers.length === 0) return [null, `No user found for ${netid}`]
 
-  // Make sure the user input matches the netid
-  if (student?.login_id !== netid) return null
+  const [student] = canvasUsers
 
-  return student
+  // Double check the user input matches the netid
+  if (student?.login_id !== netid)
+    return [null, `Login ID does not match netid: ${netid}`]
+
+  return [student, `Found user "${student.name}" for netid ${netid}`]
 }
 
 // const isMain = import.meta.filename === process.argv[1]
